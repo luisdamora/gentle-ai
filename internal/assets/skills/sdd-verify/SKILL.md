@@ -74,6 +74,25 @@ The orchestrator should provide structured status from `skills/_shared/sdd-statu
 8. Build the behavioral compliance matrix from actual test results when specs/scenarios exist.
 9. Persist and return the verification report, including skipped dimensions for missing artifacts.
 
+<!-- gca:rigor-gate:verify-gate START -->
+## Reliability Gate (release-critical scenarios)
+
+Single-run green is not proof for scenarios that can flake or that are release-critical. Apply this gate AFTER the standard test pass, scoped to avoid blowing up runtime.
+
+**Grader type** — classify each spec scenario before judging it:
+- `code` — deterministic check (unit/integration test, type-check, grep). Default. A single passing run is sufficient.
+- `model` — outcome judged by inspection of non-deterministic output (UI behavior, generated content, agent flows). Re-run required (see below).
+- `human` — security-sensitive or ambiguous; cannot be auto-verified. Mark `NEEDS-HUMAN` and surface as WARNING, never silently PASS.
+
+**pass^k for release-critical paths** — for scenarios tagged release-critical OR backed by a `model` grader OR flagged historically flaky:
+- Re-run their covering tests 3x. Require `pass^3 = 1.00` (all three green). Any single failure across the three runs → CRITICAL `FLAKY`, not PASS.
+- For ordinary `code` scenarios, keep single-run (do NOT 3x the whole suite — that is wasteful).
+
+**Reporting** — add a `Reliability` row to the compliance matrix per affected scenario: grader type, runs (e.g. `3/3`), verdict. If the test runner cannot be invoked 3x cheaply, record the limitation explicitly instead of silently downgrading to single-run.
+
+This gate distills eval-harness EDD: deterministic work stays single-run; only non-deterministic or release-critical paths pay the pass^k cost.
+<!-- gca:rigor-gate:verify-gate END -->
+
 ## Output Contract
 
 Return `## Verification Report` with change, mode, completeness table, build/tests/coverage evidence, spec compliance matrix, correctness table, design coherence table, issues grouped as CRITICAL/WARNING/SUGGESTION, and final verdict `PASS`, `PASS WITH WARNINGS`, or `FAIL`.

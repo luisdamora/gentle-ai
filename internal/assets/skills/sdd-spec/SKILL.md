@@ -193,6 +193,32 @@ The system {MUST/SHALL/SHOULD} {behavior}.
 - THEN {outcome}
 ```
 
+<!-- gca:rigor-gate:spec-gate START -->
+### Step 4b: Spec Rigor Gate (self-audit before persist)
+
+Before persisting, audit the spec you just wrote against this gate. If any item FAILS, fix the spec first — do not persist a spec that fails the gate. Record the gate result in the Step 6 summary.
+
+**Specificity**
+- [ ] Each requirement names the concrete capability/domain it constrains (no vague "improve X").
+- [ ] Each scenario is testable as written — a developer could author an automated test from it without guessing.
+
+**Coverage**
+- [ ] Every requirement has ≥1 happy-path scenario AND ≥1 edge-case scenario.
+- [ ] Error states and null/empty inputs are covered for any requirement that handles input or external data.
+
+**Risk & dependencies**
+- [ ] Each requirement carries a risk tag — append `(Risk: Low|Medium|High)` to the requirement text. High-risk requirements MUST state a mitigation or a required test.
+- [ ] If a requirement depends on another (in this change or an existing capability), note it inline as `(Depends on: {requirement/capability})`. No silent ordering assumptions.
+
+**Red flags (reject if present)**
+- Requirement that mixes WHAT and HOW (implementation leaking into spec).
+- MODIFIED block that is partial (loses scenarios at archive time).
+- Scenario with no observable THEN outcome.
+- A change phase that cannot be verified independently of later phases.
+
+This gate is the distilled rigor grid; keep it lightweight — it audits the spec, it does not replace the Rules section.
+<!-- gca:rigor-gate:spec-gate END -->
+
 ### Step 5: Persist Artifact
 
 **This step is MANDATORY — do NOT skip it.**
@@ -220,6 +246,13 @@ Return to the orchestrator:
 - Happy paths: {covered/missing}
 - Edge cases: {covered/missing}
 - Error states: {covered/missing}
+
+<!-- gca:rigor-gate:spec-summary START -->
+### Rigor Gate
+- Result: {PASS / FIXED-THEN-PASS}
+- High-risk requirements: {count, each with mitigation/required test}
+- Dependencies noted: {count}
+<!-- gca:rigor-gate:spec-summary END -->
 
 ### Next Step
 Ready for design (sdd-design). If design already exists, ready for tasks (sdd-tasks).
